@@ -12,7 +12,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='6' width='44' height='54' rx='6' fill='%23d9a94f'/%3E%3Crect x='14' y='10' width='36' height='46' rx='4' fill='%237a1f2b'/%3E%3Ctext x='32' y='44' font-size='26' text-anchor='middle' fill='%23f3dfa8' font-family='Georgia' font-weight='700'%3E24%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Ein Adventskalender für Laura.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://media.giphy.com">
 <link rel="preload" as="image" href="markt-1080.avif" type="image/avif" fetchpriority="high">
 <style>
 /* Schriften liegen im Ordner fonts/ und werden nicht von Google geladen (schneller, und DSGVO-konform). */
@@ -389,63 +388,9 @@ button {
 }
 .overlay.show .scrim { opacity: 1; }
 
-/* GIF als Polaroid über der Karte. Sein Platz wird immer freigehalten, damit nichts springt. */
-.overlay {
-  --gw: min(46vw, 190px, calc((100svh - 130px) * .26));
-  --gH: calc(var(--gw) * .75 + 30px);
-  --gOverlap: 30px;
-}
-.gif {
-  position: relative;
-  z-index: 6;
-  width: var(--gw);
-  height: var(--gH);
-  margin: 0 0 calc(-20px - var(--gOverlap)) 0;   /* überlappt die Karte; 20px gleichen den Abstand der Spalte aus */
-  padding: 7px 7px 0;
-  background: #fbf7ee;
-  border-radius: 3px;
-  box-shadow: 0 10px 24px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
-  opacity: 0;
-  transform: translateY(18px) rotate(-11deg) scale(.82);
-  transition: opacity .35s ease, transform .7s cubic-bezier(.34,1.56,.64,1);
-  pointer-events: none;
-}
-.gif::before { /* Klebestreifen */
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 62px;
-  height: 20px;
-  transform: translateX(-50%) rotate(3deg);
-  background: rgba(243,223,168,.78);
-  box-shadow: 0 1px 2px rgba(0,0,0,.15);
-}
-.gif .bildchen {
-  display: block;
-  width: 100%;
-  height: calc(var(--gw) * .75 - 14px * .75);
-  object-fit: cover;
-  background: #e9e1cf;
-  border-radius: 1px;
-}
-.gif figcaption {
-  height: 23px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  font-size: 9px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: #8b7b63;
-  font-family: var(--f-display);
-}
-.overlay.gif-da .gif.hat-bild { opacity: 1; transform: rotate(-4deg); }
-.gif.kein-bild { visibility: hidden; }
-
 .frame {
   --pad: 12px;
-  --fw: min(92vw, 400px, calc((100svh - 130px - (var(--gH) - var(--gOverlap) - 20px) - 2 * var(--pad)) * .642 + 2 * var(--pad)));
+  --fw: min(92vw, 400px, calc((100svh - 130px - 2 * var(--pad)) * .642 + 2 * var(--pad)));
   --hw: calc(var(--fw) - 2 * var(--pad));
   --hh: calc(var(--hw) / .642);
   position: relative;
@@ -661,7 +606,6 @@ button {
 .schnell .slot.foot { --d: .16s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .gif { transform: rotate(-4deg); transition: opacity .3s ease; }
   .stage, .frame.fly, .door .flap { transition-duration: .01s !important; }
   .slot > span { transform: none; }
   .frame.open .bigflap { animation-duration: .01s; }
@@ -700,10 +644,6 @@ button {
 
 <div class="overlay" id="overlay" hidden>
   <div class="scrim" id="scrim"></div>
-  <figure class="gif kein-bild" id="gif" aria-hidden="true">
-    <img class="bildchen" id="gifBild" alt="" referrerpolicy="no-referrer" decoding="async">
-    <figcaption>via GIPHY</figcaption>
-  </figure>
   <div class="frame" id="frame">
     <div class="frame-scene" id="frameScene"></div>
     <div class="hole">
@@ -716,7 +656,7 @@ button {
       <div class="face back"></div>
     </div>
   </div>
-  <button class="close" id="close" type="button">Zurück zum Markt</button>
+  <button class="close" id="close" type="button">Zurück</button>
 </div>
 
 <script>
@@ -724,36 +664,32 @@ button {
    INHALTE der 24 Türchen
    typ:   "geschenk" → Karte mit Päckchen (Titel groß, Text darunter)
           "zettel"   → Karte mit handgeschriebener Nachricht (Text groß, Titel darunter)
-   gif:   ID eines GIFs von giphy.com, das über der Karte erscheint.
-          Die ID ist der letzte Teil der Adresse, z. B. bei
-          giphy.com/gifs/excited-snow-winter-spylVFEsqksU0  →  "spylVFEsqksU0".
-          Leer lassen ("") = kein GIF.
    ===================================================================== */
 const INHALT = {
-  1:  { typ: "geschenk", titel: "Der Dezember beginnt", text: "Ein süßer Start in 24 Tage Vorfreude.", gif: "spylVFEsqksU0" },
-  2:  { typ: "geschenk", titel: "Eine Woche voller Power", text: "Nicht zu viel auf einmal!!!", gif: "Ur6v1myVZSbQ8jTNUN" },
-  3:  { typ: "geschenk", titel: "Für zwischendurch", text: "Ein kleiner (Kraft)riegel für einen langen Tag.", gif: "BCIoXfA95d1ba" },
-  4:  { typ: "geschenk", titel: "Ein Schluck Sommer", text: "Was Schönes für deinen Feierabend.", gif: "QMYyWk43GpKwg" },
-  5:  { typ: "zettel",   titel: "", text: "Heute ist leider nichts in der Tüte...", gif: "" },
-  6:  { typ: "geschenk", titel: "Nikolaus war da", text: "Kannst dich gerne vor mir mal ...?", gif: "l0HlCL7v1TYW8Q4o0" },
-  7:  { typ: "zettel",   titel: "", text: "Gutschein: Ein Filmabend, und du suchst den Film aus!", gif: "JQ9LEEPzllyhvst94F" },
-  8:  { typ: "geschenk", titel: "Kurz mal durchatmen", text: "Wat fürs Alter!", gif: "26BoE62drFb3KJFRK" },
-  9:  { typ: "geschenk", titel: "Gesund? Fast.", text: "Bin mal gespannt, was du davon hältst.", gif: "14hmBhqTX0kSTm" },
-  10: { typ: "geschenk", titel: "Für kalte Hände", text: "Lecker, aber nicht essen!", gif: "3oEjHL0JvSOnEEWlpK" },
-  11: { typ: "geschenk", titel: "Knuspriges für den Abend", text: "Rrrraaaaaaap!", gif: "Suqc1Qx6HwKtm0sD7V" },
-  12: { typ: "zettel",   titel: "Auf uns, 2027", text: "Gutschein: Ich würde gerne zusammen je ein Moodboard für 2027 erstellen + was Kleines für dich in der Tüte", gif: "MRhFoqSeq840ChErvQ" },
-  13: { typ: "geschenk", titel: "Energie für den 3. Advent", text: "Lass knallen!", gif: "BcPbK9ci4EU31qUTkR" },
-  14: { typ: "geschenk", titel: "Zeit für eine Tasse", text: "Was für einen ruhigen Abend.", gif: "3ohzAgqMszJkSDxxCw" },
-  15: { typ: "geschenk", titel: "Nachschub", text: "Dein zweiter (Kraft)riegel. Der erste ist bestimmt schon weg!", gif: "6FSCsi52FZsNa" },
-  16: { typ: "geschenk", titel: "Etwas Salziges", text: "Nach so viel Süßem darf es heute mal salzig sein.", gif: "l4Jz3a8jO92crUlWM" },
-  17: { typ: "zettel",   titel: "", text: "Überraschung!!! Aber was Kleines ist in der Tüte.", gif: "3orieQTYH1fwPUXT9K" },
-  18: { typ: "geschenk", titel: "Selfcare-Freitag", text: "Maske auf, Füße hoch, und das Wochenende kann kommen!!!!", gif: "YpfWM352jrxoJHeNwh" },
-  19: { typ: "geschenk", titel: "Schön schlafen", text: "Für eine erholsame Nacht und einen guten Morgen?", gif: "mkhMTALnrYRLnuoe5P" },
-  20: { typ: "geschenk", titel: "Vier Kerzen brennen", text: "Ein warmer Tee für den letzten Adventssonntag.", gif: "iPAbwcKHUhbaAaE9LV" },
-  21: { typ: "geschenk", titel: "Endspurt", text: "Ein letzter (Kraft)schub für die Tage vor Weihnachten.", gif: "t8YPf3ACKeouLzEIvr" },
-  22: { typ: "zettel",   titel: "Es gibt noch eine Kleinigkeit dazu", text: "Gutschein: Unser erster Ausflug 2027!!! Du suchst aus.", gif: "54GUWmKgovfONd3S6n" },
-  23: { typ: "geschenk", titel: "Morgen ist es so weit", text: "Ein kleiner Mann, der dir die letzte Nacht vor Heiligabend versüßt.", gif: "GOHtApAIO0Y6AbFCCu" },
-  24: { typ: "geschenk", titel: "Frohe Weihnachten, Laura", text: "Das letzte Päckchen, mit ganz viel Liebe eingepackt.", gif: "GOterf1O3rOiyfofGG" }
+  1:  { typ: "geschenk", titel: "Der Dezember beginnt", text: "Ein süßer Start in 24 Tage Vorfreude." },
+  2:  { typ: "geschenk", titel: "Eine Woche voller Power", text: "Nicht zu viel auf einmal!!!" },
+  3:  { typ: "geschenk", titel: "Für zwischendurch", text: "Ein kleiner (Kraft)riegel für einen langen Tag." },
+  4:  { typ: "geschenk", titel: "Ein Schluck Sommer", text: "Was Schönes für deinen Feierabend." },
+  5:  { typ: "zettel",   titel: "", text: "Heute ist leider nichts in der Tüte..." },
+  6:  { typ: "geschenk", titel: "Nikolaus war da", text: "Kannst dich gerne vor mir mal ...?" },
+  7:  { typ: "zettel",   titel: "", text: "Gutschein: Ein Filmabend, und du suchst den Film aus!" },
+  8:  { typ: "geschenk", titel: "Kurz mal durchatmen", text: "Wat fürs Alter!" },
+  9:  { typ: "geschenk", titel: "Gesund? Fast.", text: "Bin mal gespannt, was du davon hältst." },
+  10: { typ: "geschenk", titel: "Für kalte Hände", text: "Lecker, aber nicht essen!" },
+  11: { typ: "geschenk", titel: "Knuspriges für den Abend", text: "Rrrraaaaaaap!" },
+  12: { typ: "zettel",   titel: "Auf uns, 2027", text: "Gutschein: Ich würde gerne zusammen je ein Moodboard für 2027 erstellen + was Kleines für dich in der Tüte" },
+  13: { typ: "geschenk", titel: "Energie für den 3. Advent", text: "Lass knallen!" },
+  14: { typ: "geschenk", titel: "Zeit für eine Tasse", text: "Was für einen ruhigen Abend." },
+  15: { typ: "geschenk", titel: "Nachschub", text: "Dein zweiter (Kraft)riegel. Der erste ist bestimmt schon weg!" },
+  16: { typ: "geschenk", titel: "Etwas Salziges", text: "Nach so viel Süßem darf es heute mal salzig sein." },
+  17: { typ: "zettel",   titel: "", text: "Überraschung!!! Aber was Kleines ist in der Tüte." },
+  18: { typ: "geschenk", titel: "Selfcare-Freitag", text: "Maske auf, Füße hoch, und das Wochenende kann kommen!!!!" },
+  19: { typ: "geschenk", titel: "Schön schlafen", text: "Für eine erholsame Nacht und einen guten Morgen?" },
+  20: { typ: "geschenk", titel: "Vier Kerzen brennen", text: "Ein warmer Tee für den letzten Adventssonntag." },
+  21: { typ: "geschenk", titel: "Endspurt", text: "Ein letzter (Kraft)schub für die Tage vor Weihnachten." },
+  22: { typ: "zettel",   titel: "Es gibt noch eine Kleinigkeit dazu", text: "Gutschein: Unser erster Ausflug 2027!!! Du suchst aus." },
+  23: { typ: "geschenk", titel: "Morgen ist es so weit", text: "Ein kleiner Mann, der dir die letzte Nacht vor Heiligabend versüßt." },
+  24: { typ: "geschenk", titel: "Frohe Weihnachten, Laura", text: "Das letzte Päckchen, mit ganz viel Liebe eingepackt." }
 };
 
 /* Position der Türchen im Bild (in Prozent: links, oben). Motive wie Säule, Fernsehturm, Kirche,
@@ -976,7 +912,6 @@ async function oeffnen(tag) {
   frame.style.transform = "none";
   document.getElementById("bigNum").textContent = tag;
   inhaltBauen(tag);
-  gifLaden(tag);
   overlay.classList.remove("show", "ready");
   overlay.hidden = false;
   einpassen();
@@ -1018,31 +953,10 @@ async function oeffnen(tag) {
   frame.classList.add("open");
   await warte(520 * k);
   frame.classList.add("revealed");
-  setTimeout(() => { if (aktiv === tag) overlay.classList.add("gif-da"); }, T(schnell ? 60 : 380));
   await warte(schnell ? 250 : 900);
   overlay.classList.add("ready");
   document.getElementById("close").focus({ preventScroll: true });
   beschaeftigt = false;
-}
-
-/* ---------- GIF über der Karte ----------
-   Wird beim Antippen geladen (während der Animation) und erscheint, sobald die Karte offen ist.
-   Lädt es nicht, bleibt die Stelle einfach leer. */
-let gifFuer = null;
-function gifLaden(tag) {
-  const fig = document.getElementById("gif"), img = document.getElementById("gifBild");
-  const id = (INHALT[tag] && INHALT[tag].gif || "").trim();
-  gifFuer = tag;
-  fig.classList.remove("hat-bild");
-  fig.classList.add("kein-bild");
-  img.onload = img.onerror = null;
-  img.removeAttribute("src");
-  if (!id) return;
-  const quellen = ["https://media.giphy.com/media/" + id + "/giphy.webp", "https://media.giphy.com/media/" + id + "/giphy.gif"];
-  let n = 0;
-  img.onload = () => { if (gifFuer === tag) { fig.classList.remove("kein-bild"); fig.classList.add("hat-bild"); } };
-  img.onerror = () => { n++; if (n < quellen.length && gifFuer === tag) img.src = quellen[n]; };
-  img.src = quellen[0];
 }
 
 /* Ausschnitt des Marktbildes als Kalender-Rand um das große Türchen */
@@ -1064,14 +978,12 @@ async function schliessen() {
   const tag = aktiv;
   const overlay = document.getElementById("overlay");
   const frame = document.getElementById("frame");
-  overlay.classList.remove("ready", "gif-da");
+  overlay.classList.remove("ready");
   Klang.schliessen();
   frame.classList.add("leave");
   overlay.classList.remove("show");
   await warte(240);
   overlay.hidden = true;
-  gifFuer = null;
-  document.getElementById("gifBild").removeAttribute("src");
   frame.className = "frame";
   frame.style.transform = "";
   frame.querySelectorAll(".spark").forEach(f => f.remove());
