@@ -872,6 +872,7 @@ function tippen(tag) {
   const s = stand();
   const b = doors[tag];
   if (tag > s.offenBis) {
+    Haptik.tipp();
     Klang.zu();
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     const rest = s.vorDezember || !s.heute ? null : tag - s.heute;
@@ -928,7 +929,7 @@ async function oeffnen(tag) {
   Klang.aufmachen(tAuf);
   /* Ganz leichtes Vibrieren, während die Tür aufschwingt, und ein kleiner Stups, wenn die Karte erscheint */
   setTimeout(() => { if (aktiv === tag) Haptik.tuer(schnell); }, tAuf * 1000);
-  setTimeout(() => { if (aktiv === tag) Haptik.tipp(); }, tDa * 1000);
+  setTimeout(() => { if (aktiv === tag) Haptik.muster(25); }, tDa * 1000);
 
   /* 1) Zum Türchen fliegen */
   b.classList.add("target");
@@ -974,6 +975,7 @@ function szeneSetzen(tag, f, hole) {
 
 async function schliessen() {
   if (beschaeftigt || aktiv === null) return;
+  Haptik.tipp();
   beschaeftigt = true;
   const tag = aktiv;
   const overlay = document.getElementById("overlay");
@@ -1413,18 +1415,20 @@ const Klang = {
    iPhone (ab iOS 18): Safari kennt keine Vibration für Webseiten. Ein kleiner Trick mit einem
    unsichtbaren Schalter löst dort ein leichtes Tippen aus, aber nur direkt beim Antippen. */
 const Haptik = {
-  label: null,
+  /* iPhone (ab iOS 18): Safari erlaubt keine Vibration, gibt aber beim Umlegen eines Schalters einen Tick.
+     Das klappt nur direkt beim Antippen, deshalb gibt es auf dem iPhone den Tick bei jedem Klick. */
   iosSchalter() {
-    if (!this.label) {
-      this.label = document.createElement("label");
-      this.label.setAttribute("aria-hidden", "true");
-      this.label.style.cssText = "position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none";
+    try {
+      const l = document.createElement("label");
+      l.setAttribute("aria-hidden", "true");
+      l.style.display = "none";
       const i = document.createElement("input");
-      i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
-      this.label.appendChild(i);
-      document.body.appendChild(this.label);
-    }
-    try { this.label.click(); } catch (e) {}
+      i.type = "checkbox"; i.setAttribute("switch", "");
+      l.appendChild(i);
+      document.head.appendChild(l);
+      l.click();
+      l.remove();
+    } catch (e) {}
   },
   muster(p) {
     if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} return true; }
@@ -1434,9 +1438,7 @@ const Haptik = {
   tipp() { if (!this.muster(25)) this.iosSchalter(); },
   /* leises Rattern, während die Tür aufschwingt */
   tuer(schnell) {
-    if (this.muster(schnell ? [20, 70, 20] : [20, 80, 20, 80, 25, 100, 30])) return;
-    /* iPhone: kein Muster möglich, also ein paar einzelne Ticks */
-    (schnell ? [0, 120] : [0, 140, 280]).forEach(t => setTimeout(() => this.iosSchalter(), t));
+    this.muster(schnell ? [20, 70, 20] : [20, 80, 20, 80, 25, 100, 30]);
   }
 };
 
