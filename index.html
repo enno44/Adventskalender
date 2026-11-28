@@ -1430,10 +1430,13 @@ const Haptik = {
     if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} return true; }
     return false;
   },
-  tipp() { if (!this.muster(10)) this.iosSchalter(); },
+  /* Unter etwa 20 ms setzen viele Android-Motoren gar nicht erst an, darum etwas länger. */
+  tipp() { if (!this.muster(25)) this.iosSchalter(); },
   /* leises Rattern, während die Tür aufschwingt */
   tuer(schnell) {
-    if (!this.muster(schnell ? [8, 60, 8] : [8, 70, 8, 70, 10, 90, 12, 120, 8])) this.iosSchalter();
+    if (this.muster(schnell ? [20, 70, 20] : [20, 80, 20, 80, 25, 100, 30])) return;
+    /* iPhone: kein Muster möglich, also ein paar einzelne Ticks */
+    (schnell ? [0, 120] : [0, 140, 280]).forEach(t => setTimeout(() => this.iosSchalter(), t));
   }
 };
 
