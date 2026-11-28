@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lauras Adventskalender</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0c1533">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='6' width='44' height='54' rx='6' fill='%23d9a94f'/%3E%3Crect x='14' y='10' width='36' height='46' rx='4' fill='%237a1f2b'/%3E%3Ctext x='32' y='44' font-size='26' text-anchor='middle' fill='%23f3dfa8' font-family='Georgia' font-weight='700'%3E24%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Ein Adventskalender für Laura.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://media.giphy.com">
+<link rel="preload" as="image" href="markt-1080.avif" type="image/avif" fetchpriority="high">
+<style>
+/* Schriften liegen im Ordner fonts/ und werden nicht von Google geladen (schneller, und DSGVO-konform). */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("fonts/cormorant-garamond.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 700; font-display: swap; src: url("fonts/cormorant-garamond-italic.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/caveat.woff2") format("woff2"); }
+/* Ersatzschrift in passender Breite, damit beim Nachladen nichts springt */
+@font-face { font-family: "Cormorant Ersatz"; src: local("Times New Roman"), local("Times"); size-adjust: 97%; }
+/* Layout: Nachtszene als Bühne. Das Marktbild ist der Kalender, die Türchen sind gestanzte Pappklappen mit Schneekante.
+   Hinter jeder Klappe liegt eine Karte wie aus einem alten Bilderbuch. Eine einzige dunkle Welt. */
+:root {
+  --night: #0c1533;
+  --night-2: #16224a;
+  --night-3: #070d22;
+  --gold: #d9a94f;
+  --gold-light: #f3dfa8;
+  --cream: #fbf3e2;
+  --cream-dim: #d9cfbb;
+  --bordeaux: #7a1f2b;
+  --f-display: "Cormorant Garamond", "Cormorant Ersatz", Garamond, "Times New Roman", serif;
+  --f-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--night-3); }
+body {
+  background: radial-gradient(120% 70% at 50% 0%, #1b2c63 0%, var(--night) 45%, var(--night-3) 100%);
+  color: var(--cream);
+  font-family: var(--f-display);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+html { overscroll-behavior: none; }
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-block: 14px 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Titel und Statuszeile treten zurück, solange eine Karte offen ist: nichts scheint hinter der Karte durch */
+.head, .bar { transition: opacity .4s ease; }
+.app.hinten .head, .app.hinten .bar { opacity: 0; }
+
+/* ---------- Titel ---------- */
+.head { text-align: center; display: grid; gap: 2px; }
+.head h1 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(1.7rem, 7.4vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+.head h1 .name {
+  font-family: var(--f-hand);
+  font-weight: 700;
+  color: var(--gold-light);
+  font-size: 1.22em;
+  display: inline-block;
+  transform: rotate(-4deg) translateY(.04em);
+  margin-right: .12em;
+  text-shadow: 0 0 18px rgba(217,169,79,.4);
+}
+.head .sub {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+/* ---------- Bühne ---------- */
+.stage-wrap {
+  --u: 3.6px;
+  position: relative;
+  width: min(100%, calc((100svh - 190px) * .8), 640px);
+  min-width: min(100%, 280px);
+  aspect-ratio: 4 / 5;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--night-2) center / cover no-repeat;
+  background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAA8ADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCvK8EdqEDopUEoUQkSc8ckntk5qpKrPuECOyhsqzNuYDGD07ZrVjkgu418uJoRGNuSpO4ep9P/AK1NWGNphFJhxsz8qEjJ96qjVgo8z3CrCV7GUmlPNGzkgHjHHFTRaOSNh4kGDgenNXJrZMsBEFOD8yqQP/r8+1P8qWG0MkU7xESDLkdsdM+mfaul4h9DNUY9URW+m+YBHIUSNsgFhwT6fpRp8/2VJvOkXDsiqS2GXAP3V78n6Vcge5Lxr5gZFG5VYZIbB/qarSwWYXdPumkjALJCAAv1bp69K86vNVXqdlOCgtDTtYjDEYmwSCD8ykZ9e3YY9KmRB54dV+VQQWzj0o+0KAc2i8PtTb12n+I8/hVeSe0ErM5jLxvtO44I6YAH+JrgSvudD8ixcBAGYyFQQMrnI5OOnTvVdChikiVwVjIUEsOcZBH06/lS3NutxMJVcoduwrwQCDnGKRYVALSPEFIyQCODjr9Rn+dbU58qs5GUotvYi8xrdTNGGWRDhTjqfao9NJa8ubjKybVHlhwWAY4J7detJqEi3EqmSVVjP3B1cn1Axx0PU8VFDJdSvuhsY5LVThFkjLDI9T3/AC6Uml12Y1d6ojvDJcW5+zSlBIVZC5yOMZHTpnPSnG3vH2+cI3BfzGUOvYfMDg/5xSzXZjurW0tU8xGU7fMGFjYnruxnI69fSpp5Y7FIVaBzBeQHy0lk3kNyGJJ/CtvZtCUupFPPC8jxQ25Em8M2whyoH48ZyKmh1BDIiRQXCkkFvkUAcfTj8KuaFpltLGmokSx/JyxGE4UqSD79ai1iC3KK9oZZTFDtWRACijGBubr1FT7PS6ZTdnyspmRbi1SXHmuJsbz/AA4POP6k1fklm+wNCpkVw2cuQq4HbPQE9qytHia2hCsoyjN5shIKgHlT7dKuvNNINtxHB5TEnfl8KMZz6/TisJRvLU1TUNuhKLNgplvXjU7gWWQ42cYByTkg1oXcVxcQW73lzbypBJ5qOkZOcL0HFc3GqTW11eSIpnhnjgDAYyrNjnHcdj1pl/qF9b3k1nHeT+TG5RQX7V38lpPU4lO6R0aS3BVoYrd0to9rHKF/NBxkDsAep696XyNM1coIZpYpFB2RKcKxHbPOetc0Lm5WyaRLmVHIBZg3zH5sYyece1aUJa4urUlmjWSOKVkRiBljhvcA/XvScWuugKS+ZHPY3ljM1xcoyxKM/M2B17dz1qt/o91cm4mcpCi5lEqgsDjhgoOSPYD612WuWsNxaP5i/wCqG9Mdj0/lXNW1tBKsaPChYknew3MMkDGTn1rNxVNpm0ZOaaP/2Q==");
+  box-shadow:
+    0 0 0 1px rgba(217,169,79,.55),
+    0 0 0 5px rgba(12,21,51,.9),
+    0 0 0 6px rgba(217,169,79,.25),
+    0 24px 60px rgba(0,0,0,.6);
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform .95s cubic-bezier(.65,0,.3,1);
+}
+.stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+/* ---------- Türchen im Bild (Lauras Design: roter Samt, Goldrand, Tannengirlande) ---------- */
+.door {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 6.6%;
+  aspect-ratio: .642;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: calc(var(--u) * 26);
+  transition: opacity .4s ease;
+}
+.door::before { /* Tippfläche von rund 44 × 52 px, auch wenn das Türchen kleiner aussieht */
+  content: "";
+  position: absolute;
+  inset: -22% -42%;
+}
+.door.sonntag { width: 7.6%; }
+.door.big { width: 9%; }
+.door .hole, .door .flap, .door .face { position: absolute; inset: 0; border-radius: 3%; }
+.door .hole { /* warmes Licht hinter der Klappe */
+  inset: 2% 4% 2% 2%;
+  background: radial-gradient(circle at 50% 55%, #fff3cf 0%, var(--gold) 45%, #6e4612 100%);
+  box-shadow: inset 0 calc(var(--u) * .4) calc(var(--u) * .8) rgba(0,0,0,.55);
+  display: grid;
+  place-items: center;
+  color: var(--bordeaux);
+  font-size: calc(var(--u) * 3);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+.door .hole::before { content: attr(data-n); }   /* Nummer im geöffneten Türchen, damit man alte Tage wiederfindet */
+.door .flap {
+  transform-origin: left center;
+  transition: transform .8s cubic-bezier(.3,.9,.35,1.12);
+}
+.door .front {
+  background: url("tuer-klein.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * .55) rgba(0,0,0,.5);
+  display: grid;
+  place-items: center;
+}
+.door .front::after { /* Abdunkeln ohne Filter: verschlossene Türchen leicht, offene Klappen stärker */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #160a1c;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.door.is-locked .front::after { opacity: .2; }
+.door.is-open .front::after { opacity: .34; }
+.door .num {
+  font-weight: 600;
+  font-size: calc(var(--u) * 4.1);
+  line-height: 1;
+  margin-top: 2%;
+  color: #f2e6c8;
+  -webkit-text-stroke: calc(var(--u) * .1) #c99a45;
+  paint-order: stroke fill;
+  text-shadow: 0 calc(var(--u) * .12) calc(var(--u) * .2) rgba(40,5,8,.55);
+  font-variant-numeric: lining-nums;
+}
+.door.sonntag .num { font-size: calc(var(--u) * 4.6); }
+.door.big .num { font-size: calc(var(--u) * 5.4); }
+.door.is-open .flap { transform: rotateY(-72deg); }
+.door .glow { /* Lichtschein hinter dem Türchen: nur Opacity und Transform, kein Neuzeichnen */
+  position: absolute;
+  inset: -34% -62%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,244,190,1) 52%, rgba(255,200,90,.92) 70%, rgba(255,186,70,0) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.door .ring { /* goldener Rahmen direkt ums Türchen: bleibt auch auf hellen Bildstellen sichtbar */
+  position: absolute;
+  inset: -7% -11%;
+  border: calc(var(--u) * .42) solid #ffdc82;
+  border-radius: 12%;
+  box-shadow: 0 0 calc(var(--u) * 1.4) rgba(255,196,84,.95), inset 0 0 calc(var(--u) * .9) rgba(255,196,84,.7);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Verpasste Türchen, die noch offen stehen, schimmern ruhig. Das heutige pulsiert und atmet. */
+.door.is-wartend .glow { opacity: .5; }
+.door.is-wartend .ring { opacity: .9; }
+.door.is-today .glow { animation: glow 2.2s ease-in-out infinite; }
+.door.is-today .ring { animation: ring 2.2s ease-in-out infinite; }
+.door.is-today .flap { animation: atmen 2.2s ease-in-out infinite; }
+@keyframes glow {
+  0%, 100% { opacity: .3; transform: scale(.88); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes ring {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes atmen {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+/* Sofortiges Feedback beim Antippen */
+.door .front { transition: transform 120ms cubic-bezier(.23,1,.32,1); }
+.door:active .front { transform: scale(.94); }
+.door:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.door.shake { animation: shake .5s ease; }
+@keyframes shake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  20% { transform: translate(-50%, -50%) rotate(-9deg); }
+  40% { transform: translate(-50%, -50%) rotate(7deg); }
+  60% { transform: translate(-50%, -50%) rotate(-5deg); }
+  80% { transform: translate(-50%, -50%) rotate(3deg); }
+}
+.stage-wrap.zoomed .door:not(.target) { opacity: 0; pointer-events: none; }
+.stage-wrap.zoomed .door.target .glow,
+.stage-wrap.zoomed .door.target .ring { animation: none; opacity: 0; }
+.stage-wrap.zoomed .door.target .flap { animation: none; }
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 12px);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(7,13,34,.88);
+  border: 1px solid rgba(217,169,79,.5);
+  color: var(--cream);
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+  z-index: 3;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Statuszeile ---------- */
+.bar {
+  width: min(100%, calc((100svh - 190px) * .8), 640px);
+  min-width: min(100%, 280px);
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.status { flex: 1; min-width: 0; margin: 0; }
+.status .big {
+  display: block;
+  font-family: var(--f-hand);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--gold-light);
+}
+.status .small {
+  display: block;
+  font-size: .98rem;
+  color: var(--cream-dim);
+  line-height: 1.3;
+  min-height: 2.6em;   /* Platz für zwei Zeilen, damit das Layout bei längeren Hinweisen nicht springt */
+}
+.music {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(217,169,79,.55);
+  background: rgba(22,34,74,.8);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+  transition: background .3s ease, box-shadow .3s ease, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+.music:active { transform: scale(.94); }
+.music svg { width: 22px; height: 22px; fill: var(--gold-light); }
+.music .slash {
+  position: absolute;
+  width: 26px; height: 2px;
+  background: var(--gold-light);
+  transform: rotate(-45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--night-2);
+}
+.music[aria-pressed="true"] { background: rgba(217,169,79,.2); box-shadow: 0 0 18px rgba(217,169,79,.35); }
+.music[aria-pressed="true"] .slash { display: none; }
+.music:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+.preview-pill {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bordeaux);
+  color: var(--cream);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+/* ---------- Schnee ---------- */
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ---------- Geöffnetes Türchen ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  overflow: hidden;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(7,13,34,.15), rgba(5,9,24,.82) 78%);
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.overlay.show .scrim { opacity: 1; }
+
+/* GIF als Polaroid über der Karte. Sein Platz wird immer freigehalten, damit nichts springt. */
+.overlay {
+  --gw: min(46vw, 190px, calc((100svh - 130px) * .26));
+  --gH: calc(var(--gw) * .75 + 30px);
+  --gOverlap: 30px;
+}
+.gif {
+  position: relative;
+  z-index: 6;
+  width: var(--gw);
+  height: var(--gH);
+  margin: 0 0 calc(-20px - var(--gOverlap)) 0;   /* überlappt die Karte; 20px gleichen den Abstand der Spalte aus */
+  padding: 7px 7px 0;
+  background: #fbf7ee;
+  border-radius: 3px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+  opacity: 0;
+  transform: translateY(18px) rotate(-11deg) scale(.82);
+  transition: opacity .35s ease, transform .7s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.gif::before { /* Klebestreifen */
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 62px;
+  height: 20px;
+  transform: translateX(-50%) rotate(3deg);
+  background: rgba(243,223,168,.78);
+  box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+.gif .bildchen {
+  display: block;
+  width: 100%;
+  height: calc(var(--gw) * .75 - 14px * .75);
+  object-fit: cover;
+  background: #e9e1cf;
+  border-radius: 1px;
+}
+.gif figcaption {
+  height: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8b7b63;
+  font-family: var(--f-display);
+}
+.overlay.gif-da .gif.hat-bild { opacity: 1; transform: rotate(-4deg); }
+.gif.kein-bild { visibility: hidden; }
+
+.frame {
+  --pad: 12px;
+  --fw: min(92vw, 400px, calc((100svh - 130px - (var(--gH) - var(--gOverlap) - 20px) - 2 * var(--pad)) * .642 + 2 * var(--pad)));
+  --hw: calc(var(--fw) - 2 * var(--pad));
+  --hh: calc(var(--hw) / .642);
+  position: relative;
+  width: var(--fw);
+  height: calc(var(--hh) + 2 * var(--pad));
+  max-width: 100%;
+  border-radius: 16px;
+  perspective: 1150px;
+  perspective-origin: 35% 50%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.frame.vorbereitet { visibility: hidden; }
+.frame.fly { transition: transform .75s cubic-bezier(.3,.7,.25,1), opacity .35s ease; }
+.frame.leave { transition: transform .22s cubic-bezier(.23,1,.32,1), opacity .22s ease-out; transform: scale(.95) !important; opacity: 0; }
+.stage.back { transition: transform .6s cubic-bezier(.23,1,.32,1); }
+
+.frame-scene { /* der Kalender rund um das Loch – ein Ausschnitt des Bildes */
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background-color: var(--night-2);
+  background-repeat: no-repeat;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(217,169,79,.5);
+  opacity: 0;
+  transition: opacity .6s ease .1s;
+  overflow: hidden;
+}
+.frame-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(7,13,34,.05), rgba(7,13,34,.45));
+}
+.frame.settled .frame-scene { opacity: 1; }
+
+.hole {
+  position: absolute;
+  inset: var(--pad);
+  border-radius: 2.5%;
+  overflow: hidden;
+  background: #6e4612;
+}
+.hole::after { /* Tiefe der Stanzkante */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 8px 16px rgba(40,20,5,.35), inset 6px 0 12px rgba(40,20,5,.2);
+  z-index: 2;
+}
+.hinge-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(30,15,5,.75), rgba(30,15,5,0) 70%);
+  transition: opacity 1.2s ease .2s;
+}
+.frame.open .hinge-shadow { opacity: 0; }
+
+.bigflap {
+  position: absolute;
+  inset: var(--pad);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 4;
+}
+.frame.open .bigflap { animation: swing 1.45s cubic-bezier(.45,.05,.25,1) forwards; }
+@keyframes swing {
+  0% { transform: rotateY(0); }
+  10% { transform: rotateY(-7deg); }
+  18% { transform: rotateY(-5deg); }
+  100% { transform: rotateY(-100deg); }
+}
+.bigflap .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.5%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.bigflap .front {
+  background: url("tuer-gross.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.45));
+}
+.big-num {
+  position: absolute;
+  left: 0;
+  right: 3%;
+  top: 50.6%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 600;
+  font-size: calc(var(--hh) * .36);
+  line-height: 1;
+  color: #f2e6c8;
+  -webkit-text-stroke: calc(var(--hh) * .004) #c99a45;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 3px rgba(40,5,8,.5), 0 0 22px rgba(217,169,79,.25);
+  font-variant-numeric: lining-nums;
+}
+.bigflap .edge { /* Pappkante an der freien Seite */
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 0;
+  width: 5px;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(180deg, #8e2731, #5e141b);
+}
+.bigflap .back {
+  transform: rotateY(180deg);
+  background: var(--grain), linear-gradient(90deg, rgba(60,20,10,0), rgba(60,20,10,.3)), linear-gradient(160deg, #7a1f2b, #4f121b);
+  background-size: 140px 140px, auto, auto;
+  box-shadow: inset 0 0 0 3px rgba(217,169,79,.5);
+}
+
+/* Karte hinter der Klappe (Lauras Design) – Texte liegen auf festen Plätzen der Vorlage */
+.card {
+  --cw: 3px;
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  color: #4e3424;
+}
+.card.geschenk { background-image: url("karte-geschenk.webp"); }
+.card.zettel { background-image: url("karte-zettel.webp"); }
+.slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  margin: 0;
+}
+.slot > span { display: block; }
+.slot.date   { left: 30%; right: 30%; top: 55%; height: 3.9%; }
+.slot.title  { left: 13%; right: 13%; top: 62.2%; height: 15.5%; }
+.slot.body   { left: 12%; right: 12%; top: 78.1%; height: 9.4%; }
+.slot.foot   { left: 26%; right: 26%; top: 91.2%; height: 4.6%; }
+.slot.msg    { left: 12%; right: 12%; top: 13%; height: 38%; }
+.slot.tagnum { left: 58.6%; width: 10.6%; top: 24.9%; height: 9.6%; transform: rotate(var(--tag-rot, -14deg)); }
+
+.slot.date span { font-size: max(11px, calc(var(--cw) * 3.7)); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #5a3b28; padding-left: .2em; }
+.slot.title span { font-size: calc(var(--cw) * 7.6); font-weight: 600; line-height: 1.02; color: #8b1a1f; text-wrap: balance; }
+.slot.body span { font-size: calc(var(--cw) * 4.8); font-weight: 500; line-height: 1.22; color: #4e3424; text-wrap: balance; }
+.slot.foot span { font-size: max(11px, calc(var(--cw) * 4.1)); font-style: italic; font-weight: 500; color: #5a3b28; white-space: nowrap; }
+.slot.msg span { font-family: var(--f-hand); font-size: calc(var(--cw) * 9); font-weight: 500; line-height: 1.12; color: #4a2a1c; text-wrap: balance; }
+.slot.tagnum span { font-size: calc(var(--cw) * 8.4); font-weight: 600; color: #8e2027; line-height: 1; font-variant-numeric: lining-nums; }
+
+.slot { --d: 0s; opacity: 0; transition: opacity .6s ease-out var(--d); }
+.slot > span { transform: translateY(6px); transition: transform .6s cubic-bezier(.23,1,.32,1) var(--d); }
+.frame.revealed .slot { opacity: 1; }
+.frame.revealed .slot > span { transform: none; }
+.slot.date { --d: .2s; }
+.slot.title, .slot.msg { --d: .28s; }
+.slot.body { --d: .36s; }
+.slot.foot { --d: .44s; }
+.slot.tagnum { opacity: 1; }
+.slot.tagnum > span { transform: none; }
+
+.close {
+  position: relative;
+  border: 1px solid rgba(217,169,79,.6);
+  background: rgba(12,21,51,.78);
+  color: var(--cream);
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.overlay.ready .close { opacity: 1; transform: none; }
+.overlay.ready .close:active { transform: scale(.96); transition-duration: .12s; }
+.close:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 6;
+  color: var(--gold-light);
+  font-size: 14px;
+  pointer-events: none;
+  text-shadow: 0 0 8px rgba(243,223,168,.9);
+  opacity: 0;
+}
+.frame.revealed .spark { animation: spark 1.3s ease-out forwards; }
+@keyframes spark {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; }
+}
+
+/* Kurzfassung für Türchen, die schon einmal geöffnet wurden: gleiche Bewegung, weniger als halb so lang */
+.schnell .stage { transition-duration: .43s; }
+.schnell .frame.fly { transition-duration: .36s, .2s; }
+.schnell .frame-scene { transition: opacity .25s ease; }
+.schnell .frame.open .bigflap { animation-duration: .65s; }
+.schnell .hinge-shadow { transition: opacity .5s ease .05s; }
+.schnell .slot { transition-duration: .3s; }
+.schnell .slot > span { transition-duration: .3s; }
+.schnell .slot.date { --d: .04s; }
+.schnell .slot.title, .schnell .slot.msg { --d: .08s; }
+.schnell .slot.body { --d: .12s; }
+.schnell .slot.foot { --d: .16s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gif { transform: rotate(-4deg); transition: opacity .3s ease; }
+  .stage, .frame.fly, .door .flap { transition-duration: .01s !important; }
+  .slot > span { transform: none; }
+  .frame.open .bigflap { animation-duration: .01s; }
+  .door.is-today .glow, .door.is-today .ring { animation: none; opacity: .9; }
+  .door.is-today .flap { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1><span class="name">Lauras</span> Adventskalender</h1>
+    <p class="sub">Dezember 2026</p>
+  </header>
+
+  <div class="stage-wrap" id="wrap">
+    <div class="stage" id="stage">
+      <picture>
+        <source type="image/avif" srcset="markt-1080.avif">
+        <img id="bild" src="markt-1080.webp" alt="Verschneiter Weihnachtsmarkt mit Schloss, Säule und Kirche" width="1080" height="1350" fetchpriority="high" decoding="async" draggable="false">
+      </picture>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="bar">
+    <p class="status" id="status"><span class="big">&nbsp;</span><span class="small">&nbsp;</span></p>
+    <button class="music" id="music" type="button" aria-pressed="false" aria-label="Weihnachtsstimmung einschalten">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.2-1.6 4.8-1.6 7.4 0 1.2.8 2.1 1.9 2.1 1.2 0 1.9-.9 1.9-2.2 2.4 1.7 3.8 4.2 3.8 6.6A6 6 0 0 1 12 22a6 6 0 0 1-6-6c0-3.6 2.5-5.7 3.7-8.4.7 1.4.5 2.7.1 3.8 1.9-1.6 3.3-5.3 2.2-9.4z"/></svg>
+      <span class="slash" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="scrim" id="scrim"></div>
+  <figure class="gif kein-bild" id="gif" aria-hidden="true">
+    <img class="bildchen" id="gifBild" alt="" referrerpolicy="no-referrer" decoding="async">
+    <figcaption>via GIPHY</figcaption>
+  </figure>
+  <div class="frame" id="frame">
+    <div class="frame-scene" id="frameScene"></div>
+    <div class="hole">
+      <div class="card" id="content"></div>
+      <div class="hinge-shadow"></div>
+    </div>
+    <div class="bigflap" aria-hidden="true">
+      <div class="face front"><span class="big-num" id="bigNum">1</span></div>
+      <div class="edge"></div>
+      <div class="face back"></div>
+    </div>
+  </div>
+  <button class="close" id="close" type="button">Zurück zum Markt</button>
+</div>
+
+<script>
+/* =====================================================================
+   INHALTE der 24 Türchen
+   typ:   "geschenk" → Karte mit Päckchen (Titel groß, Text darunter)
+          "zettel"   → Karte mit handgeschriebener Nachricht (Text groß, Titel darunter)
+   gif:   ID eines GIFs von giphy.com, das über der Karte erscheint.
+          Die ID ist der letzte Teil der Adresse, z. B. bei
+          giphy.com/gifs/excited-snow-winter-spylVFEsqksU0  →  "spylVFEsqksU0".
+          Leer lassen ("") = kein GIF.
+   ===================================================================== */
+const INHALT = {
+  1:  { typ: "geschenk", titel: "Der Dezember beginnt", text: "Ein süßer Start in 24 Tage Vorfreude.", gif: "spylVFEsqksU0" },
+  2:  { typ: "geschenk", titel: "Eine Woche voller Power", text: "Nicht zu viel auf einmal!!!", gif: "Ur6v1myVZSbQ8jTNUN" },
+  3:  { typ: "geschenk", titel: "Für zwischendurch", text: "Ein kleiner (Kraft)riegel für einen langen Tag.", gif: "BCIoXfA95d1ba" },
+  4:  { typ: "geschenk", titel: "Ein Schluck Sommer", text: "Was Schönes für deinen Feierabend.", gif: "QMYyWk43GpKwg" },
+  5:  { typ: "zettel",   titel: "", text: "Heute ist leider nichts in der Tüte...", gif: "" },
+  6:  { typ: "geschenk", titel: "Nikolaus war da", text: "Kannst dich gerne vor mir mal ...?", gif: "l0HlCL7v1TYW8Q4o0" },
+  7:  { typ: "zettel",   titel: "", text: "Gutschein: Ein Filmabend, und du suchst den Film aus!", gif: "JQ9LEEPzllyhvst94F" },
+  8:  { typ: "geschenk", titel: "Kurz mal durchatmen", text: "Wat fürs Alter!", gif: "26BoE62drFb3KJFRK" },
+  9:  { typ: "geschenk", titel: "Gesund? Fast.", text: "Bin mal gespannt, was du davon hältst.", gif: "14hmBhqTX0kSTm" },
+  10: { typ: "geschenk", titel: "Für kalte Hände", text: "Lecker, aber nicht essen!", gif: "3oEjHL0JvSOnEEWlpK" },
+  11: { typ: "geschenk", titel: "Knuspriges für den Abend", text: "Rrrraaaaaaap!", gif: "Suqc1Qx6HwKtm0sD7V" },
+  12: { typ: "zettel",   titel: "Auf uns, 2027", text: "Gutschein: Ich würde gerne zusammen je ein Moodboard für 2027 erstellen + was Kleines für dich in der Tüte", gif: "MRhFoqSeq840ChErvQ" },
+  13: { typ: "geschenk", titel: "Energie für den 3. Advent", text: "Lass knallen!", gif: "BcPbK9ci4EU31qUTkR" },
+  14: { typ: "geschenk", titel: "Zeit für eine Tasse", text: "Was für einen ruhigen Abend.", gif: "3ohzAgqMszJkSDxxCw" },
+  15: { typ: "geschenk", titel: "Nachschub", text: "Dein zweiter (Kraft)riegel. Der erste ist bestimmt schon weg!", gif: "6FSCsi52FZsNa" },
+  16: { typ: "geschenk", titel: "Etwas Salziges", text: "Nach so viel Süßem darf es heute mal salzig sein.", gif: "l4Jz3a8jO92crUlWM" },
+  17: { typ: "zettel",   titel: "", text: "Überraschung!!! Aber was Kleines ist in der Tüte.", gif: "3orieQTYH1fwPUXT9K" },
+  18: { typ: "geschenk", titel: "Selfcare-Freitag", text: "Maske auf, Füße hoch, und das Wochenende kann kommen!!!!", gif: "YpfWM352jrxoJHeNwh" },
+  19: { typ: "geschenk", titel: "Schön schlafen", text: "Für eine erholsame Nacht und einen guten Morgen?", gif: "mkhMTALnrYRLnuoe5P" },
+  20: { typ: "geschenk", titel: "Vier Kerzen brennen", text: "Ein warmer Tee für den letzten Adventssonntag.", gif: "iPAbwcKHUhbaAaE9LV" },
+  21: { typ: "geschenk", titel: "Endspurt", text: "Ein letzter (Kraft)schub für die Tage vor Weihnachten.", gif: "t8YPf3ACKeouLzEIvr" },
+  22: { typ: "zettel",   titel: "Es gibt noch eine Kleinigkeit dazu", text: "Gutschein: Unser erster Ausflug 2027!!! Du suchst aus.", gif: "54GUWmKgovfONd3S6n" },
+  23: { typ: "geschenk", titel: "Morgen ist es so weit", text: "Ein kleiner Mann, der dir die letzte Nacht vor Heiligabend versüßt.", gif: "GOHtApAIO0Y6AbFCCu" },
+  24: { typ: "geschenk", titel: "Frohe Weihnachten, Laura", text: "Das letzte Päckchen, mit ganz viel Liebe eingepackt.", gif: "GOterf1O3rOiyfofGG" }
+};
+
+/* Position der Türchen im Bild (in Prozent: links, oben). Motive wie Säule, Fernsehturm, Kirche,
+   Schneemann-Kinder und die Frau am Stand bleiben frei. */
+const POS = {
+  18: [22, 9],  3: [34, 7], 24: [51, 11], 22: [73, 7],
+  11: [8, 24],  5: [40, 21], 15: [89, 20],
+   7: [16, 34], 13: [37, 33],  1: [80, 37],
+  23: [19, 45], 10: [30, 47], 20: [50, 49],  6: [92, 48],
+  16: [7, 62],   2: [45, 58], 19: [88, 63],  4: [92, 74],
+   8: [53, 79], 14: [61, 81], 12: [85, 84],
+  21: [13, 93], 17: [52, 93],  9: [77, 94]
+};
+/* Adventssonntage 2026 (6., 13., 20.) etwas größer, Heiligabend am größten */
+const SONNTAGE = [6, 13, 20];
+
+/* TESTMODUS: true = für ALLE alle Türchen offen. Muss beim Verschenken false sein.
+   Zum Testen auf deinem eigenen Handy: 7-mal schnell auf „Lauras“ im Titel tippen.
+   Dann sind nur auf diesem Gerät alle Türchen offen (nichts wird gespeichert).
+   Nochmal 7-mal tippen schaltet es wieder aus. */
+const TESTMODUS = false;
+const TESTGERAET_KEY = "advent-laura-testgeraet";
+let testGeraet = false;
+try { testGeraet = localStorage.getItem(TESTGERAET_KEY) === "1"; } catch (e) {}
+
+const JAHR = 2026;
+const SPEICHER = "advent-laura-2026-geoeffnet";
+/* Das Marktbild lädt zuerst klein (schnell da) und wird danach im Hintergrund durch die scharfe Fassung ersetzt. */
+const BILD_SCHARF_BASIS = "markt-2400";
+
+/* ---------- Zeit (immer deutsche Zeit) ---------- */
+function berlinHeute() {
+  const parts = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric"
+  }).formatToParts(new Date());
+  const get = t => Number(parts.find(p => p.type === t).value);
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+
+/* Vorschau: Link mit #vorschau (alles offen) oder #vorschau-7 (so tun, als wäre der 7. Dezember) */
+function vorschau() {
+  const h = decodeURIComponent((location.hash || "").slice(1)).toLowerCase();
+  const m = h.match(/^vorschau(?:-(\d{1,2}))?$/);
+  if (!m) return null;
+  return { tag: m[1] ? Math.min(24, Math.max(0, Number(m[1]))) : 24, simuliert: !!m[1] };
+}
+
+function stand() {
+  if (TESTMODUS || testGeraet) return { offenBis: 24, heute: 0, vorschau: { tag: 24, simuliert: false }, test: true, nurGeraet: !TESTMODUS };
+  const v = vorschau();
+  if (v) return { offenBis: v.tag, heute: v.tag, vorschau: v, vorDezember: v.tag === 0, tageBis: 0 };
+  const t = berlinHeute();
+  if (t.y > JAHR) return { offenBis: 24, heute: 0, vorschau: null, vorbei: true };
+  if (t.y === JAHR && t.m === 12) return { offenBis: Math.min(24, t.d), heute: t.d <= 24 ? t.d : 0, vorschau: null, vorbei: t.d > 24 };
+  const jetzt = Date.UTC(t.y, t.m - 1, t.d);
+  const start = Date.UTC(JAHR, 11, 1);
+  return { offenBis: 0, heute: 0, vorschau: null, vorDezember: true, tageBis: Math.round((start - jetzt) / 864e5) };
+}
+
+/* ---------- Gespeicherte Türchen ---------- */
+let geoeffnet = new Set();
+let vorschauSet = new Set();
+function laden() {
+  try { geoeffnet = new Set(JSON.parse(localStorage.getItem(SPEICHER) || "[]")); } catch (e) { geoeffnet = new Set(); }
+}
+function merken(tag) {
+  if (stand().vorschau) { vorschauSet.add(tag); return; }
+  geoeffnet.add(tag);
+  try { localStorage.setItem(SPEICHER, JSON.stringify([...geoeffnet])); } catch (e) {}
+}
+function istGeoeffnet(tag) {
+  return stand().vorschau ? vorschauSet.has(tag) : geoeffnet.has(tag);
+}
+
+/* ---------- Türchen aufbauen ---------- */
+const wrap = document.getElementById("wrap");
+const stage = document.getElementById("stage");
+const doors = {};
+function tuerKlassen(tag) {
+  return tag === 24 ? "big" : SONNTAGE.includes(tag) ? "sonntag" : "";
+}
+function tuerBreite(tag) { return tag === 24 ? 9 : SONNTAGE.includes(tag) ? 7.6 : 6.6; }
+
+for (let tag = 1; tag <= 24; tag++) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "door " + tuerKlassen(tag);
+  b.style.setProperty("--x", POS[tag][0]);
+  b.style.setProperty("--y", POS[tag][1]);
+  b.dataset.tag = tag;
+  b.innerHTML =
+    '<span class="glow" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>' +
+    '<span class="hole" aria-hidden="true" data-n="' + tag + '"></span>' +
+    '<span class="flap" aria-hidden="true"><span class="face front"><span class="num">' + tag + '</span></span></span>';
+  b.addEventListener("click", () => tippen(tag));
+  stage.appendChild(b);
+  doors[tag] = b;
+}
+
+function groesse() { wrap.style.setProperty("--u", (wrap.clientWidth / 100) + "px"); }
+new ResizeObserver(groesse).observe(wrap);
+groesse();
+
+function aktualisieren() {
+  const s = stand();
+  for (let tag = 1; tag <= 24; tag++) {
+    const b = doors[tag];
+    const frei = tag <= s.offenBis;
+    const offen = frei && istGeoeffnet(tag);
+    b.classList.toggle("is-locked", !frei);
+    b.classList.toggle("is-open", offen);
+    b.classList.toggle("is-today", frei && !offen && tag === s.heute);
+    b.classList.toggle("is-wartend", frei && !offen && tag !== s.heute && !s.test);
+    b.setAttribute("aria-label", "Türchen " + tag + (frei ? (offen ? ", schon geöffnet" : ", bereit zum Öffnen") : ", noch verschlossen"));
+  }
+  statusText(s);
+  let pill = document.getElementById("pill");
+  if (s.vorschau) {
+    if (!pill) { pill = document.createElement("div"); pill.id = "pill"; pill.className = "preview-pill"; document.body.appendChild(pill); }
+    pill.textContent = s.test ? (s.nurGeraet ? "Testmodus · nur dieses Gerät" : "Testmodus · alle Türchen offen") : s.vorschau.simuliert ? "Vorschau · " + s.vorschau.tag + ". Dezember" : "Vorschau · alle Türchen offen";
+  } else if (pill) pill.remove();
+}
+
+function statusText(s) {
+  const el = document.getElementById("status");
+  let big, small;
+  if (s.test) {
+    big = "Testmodus";
+    small = "Alle Türchen sind offen. Nach dem Neuladen ist alles wieder zu.";
+  } else if (s.vorDezember) {
+    big = s.tageBis === 1 ? "Morgen geht es los" : "Noch " + s.tageBis + " Tage";
+    small = "Am 1. Dezember öffnet sich das erste Türchen.";
+  } else if (s.vorbei) {
+    big = "Frohe Weihnachten, Laura";
+    small = "Alle 24 Türchen kannst du dir jederzeit wieder anschauen.";
+  } else {
+    const heute = s.heute;
+    if (heute && !istGeoeffnet(heute)) {
+      big = "Türchen " + heute + " wartet auf dich";
+      small = "Tippe auf das leuchtende Türchen.";
+    } else {
+      const verpasst = [];
+      for (let t = 1; t < heute; t++) if (!istGeoeffnet(t)) verpasst.push(t);
+      if (verpasst.length) {
+        big = verpasst.length === 1 ? "Türchen " + verpasst[0] + " wartet noch" : verpasst.length + " Türchen warten noch";
+        small = "Die schimmernden Türchen hast du noch nicht geöffnet.";
+      } else if (heute === 24) {
+        big = "Frohe Weihnachten, Laura";
+        small = "Alle Türchen bleiben offen zum Wiederanschauen.";
+      } else {
+        big = "Bis morgen, Laura";
+        small = "Türchen " + (heute + 1) + " öffnet sich um Mitternacht.";
+      }
+    }
+  }
+  el.innerHTML = '<span class="big"></span><span class="small"></span>';
+  el.querySelector(".big").textContent = big;
+  el.querySelector(".small").textContent = small;
+}
+
+/* ---------- Hinweis bei verschlossenen Türchen ---------- */
+let toastTimer;
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ---------- Öffnen ---------- */
+const reduziert = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T = ms => reduziert ? Math.min(ms, 60) : ms;
+const warte = ms => new Promise(r => setTimeout(r, T(ms)));
+let beschaeftigt = false;
+let aktiv = null;
+
+function tippen(tag) {
+  if (beschaeftigt) return;
+  const s = stand();
+  const b = doors[tag];
+  if (tag > s.offenBis) {
+    Klang.zu();
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    const rest = s.vorDezember || !s.heute ? null : tag - s.heute;
+    toast(rest === 1 ? "Türchen " + tag + " öffnet sich morgen" : "Türchen " + tag + " öffnet am " + tag + ". Dezember");
+    return;
+  }
+  Klang.tipp();
+  oeffnen(tag);
+}
+
+async function oeffnen(tag) {
+  beschaeftigt = true;
+  aktiv = tag;
+  const b = doors[tag];
+  const overlay = document.getElementById("overlay");
+  const frame = document.getElementById("frame");
+  /* Ein Türchen, das Laura schon kennt, öffnet sich in der Kurzfassung: wer nachschaut, soll nicht warten. */
+  const schnell = istGeoeffnet(tag) && !reduziert;
+  const k = schnell ? .45 : 1;
+  document.documentElement.classList.toggle("schnell", schnell);
+  Haptik.tipp();
+
+  /* 0) Alles aufbauen und ausmessen, bevor sich etwas bewegt. So ruckelt mitten in der Animation nichts. */
+  const W = wrap.clientWidth, H = wrap.clientHeight, wr = wrap.getBoundingClientRect();
+  const s = 2.6;
+  const px = POS[tag][0] / 100 * W, py = POS[tag][1] / 100 * H;
+  let tx = W / 2 - px * s, ty = H / 2 - py * s;
+  tx = Math.min(0, Math.max(W - W * s, tx));
+  ty = Math.min(0, Math.max(H - H * s, ty));
+  const klein = b.querySelector(".flap").getBoundingClientRect();
+  const ziel = {                       /* wo das kleine Türchen nach dem Heranfliegen liegt */
+    left: wr.left + tx + (klein.left - wr.left) * s,
+    top: wr.top + ty + (klein.top - wr.top) * s,
+    width: klein.width * s,
+    height: klein.height * s
+  };
+  frame.className = "frame vorbereitet";
+  frame.style.transform = "none";
+  document.getElementById("bigNum").textContent = tag;
+  inhaltBauen(tag);
+  gifLaden(tag);
+  overlay.classList.remove("show", "ready");
+  overlay.hidden = false;
+  einpassen();
+  const f = frame.getBoundingClientRect();
+  const hole = frame.querySelector(".hole").getBoundingClientRect();
+  szeneSetzen(tag, f, hole);
+  const sx = ziel.width / hole.width, sy = ziel.height / hole.height;
+  const fx = ziel.left - f.left - (hole.left - f.left) * sx;
+  const fy = ziel.top - f.top - (hole.top - f.top) * sy;
+  frame.style.transform = "translate(" + fx + "px," + fy + "px) scale(" + sx + "," + sy + ")";
+  /* Funken und Klänge für den ganzen Ablauf jetzt schon anlegen bzw. einplanen */
+  const tAuf = (T(950 * k) + T(500 * k) + T(450 * k)) / 1000, tDa = tAuf + T(520 * k) / 1000;
+  if (!schnell) { funkenBauen(frame); Klang.zug(.08); Klang.zauber(tDa); }
+  Klang.aufmachen(tAuf);
+  /* Ganz leichtes Vibrieren, während die Tür aufschwingt, und ein kleiner Stups, wenn die Karte erscheint */
+  setTimeout(() => { if (aktiv === tag) Haptik.tuer(schnell); }, tAuf * 1000);
+  setTimeout(() => { if (aktiv === tag) Haptik.tipp(); }, tDa * 1000);
+
+  /* 1) Zum Türchen fliegen */
+  b.classList.add("target");
+  wrap.classList.add("zoomed");
+  Musik.ducken(true);
+  stage.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+  await warte(950 * k);
+
+  /* 2) Die Klappe wächst aus dem Bild heraus, der Kalender drumherum blendet ein */
+  document.querySelector(".app").classList.add("hinten");
+  frame.classList.remove("vorbereitet");
+  frame.classList.add("fly");
+  void frame.offsetWidth;
+  overlay.classList.add("show");
+  frame.style.transform = "none";
+  b.style.opacity = "0";
+  await warte(500 * k);
+  frame.classList.add("settled");
+  await warte(450 * k);
+
+  /* 3) Die Pappklappe wird aufgezogen */
+  frame.classList.add("open");
+  await warte(520 * k);
+  frame.classList.add("revealed");
+  setTimeout(() => { if (aktiv === tag) overlay.classList.add("gif-da"); }, T(schnell ? 60 : 380));
+  await warte(schnell ? 250 : 900);
+  overlay.classList.add("ready");
+  document.getElementById("close").focus({ preventScroll: true });
+  beschaeftigt = false;
+}
+
+/* ---------- GIF über der Karte ----------
+   Wird beim Antippen geladen (während der Animation) und erscheint, sobald die Karte offen ist.
+   Lädt es nicht, bleibt die Stelle einfach leer. */
+let gifFuer = null;
+function gifLaden(tag) {
+  const fig = document.getElementById("gif"), img = document.getElementById("gifBild");
+  const id = (INHALT[tag] && INHALT[tag].gif || "").trim();
+  gifFuer = tag;
+  fig.classList.remove("hat-bild");
+  fig.classList.add("kein-bild");
+  img.onload = img.onerror = null;
+  img.removeAttribute("src");
+  if (!id) return;
+  const quellen = ["https://media.giphy.com/media/" + id + "/giphy.webp", "https://media.giphy.com/media/" + id + "/giphy.gif"];
+  let n = 0;
+  img.onload = () => { if (gifFuer === tag) { fig.classList.remove("kein-bild"); fig.classList.add("hat-bild"); } };
+  img.onerror = () => { n++; if (n < quellen.length && gifFuer === tag) img.src = quellen[n]; };
+  img.src = quellen[0];
+}
+
+/* Ausschnitt des Marktbildes als Kalender-Rand um das große Türchen */
+function szeneSetzen(tag, f, hole) {
+  const scene = document.getElementById("frameScene");
+  const bildBreite = hole.width / (tuerBreite(tag) / 100);
+  const bildHoehe = bildBreite * 1.25;
+  const cx = hole.left - f.left + hole.width / 2;
+  const cy = hole.top - f.top + hole.height / 2;
+  /* Der Rand ist stark vergrößert und abgedunkelt, dafür reicht die kleine Bildfassung (schont den Speicher). */
+  scene.style.backgroundImage = 'url("' + BILD_KLEIN + '")';
+  scene.style.backgroundSize = bildBreite + "px " + bildHoehe + "px";
+  scene.style.backgroundPosition = (cx - POS[tag][0] / 100 * bildBreite) + "px " + (cy - POS[tag][1] / 100 * bildHoehe) + "px";
+}
+
+async function schliessen() {
+  if (beschaeftigt || aktiv === null) return;
+  beschaeftigt = true;
+  const tag = aktiv;
+  const overlay = document.getElementById("overlay");
+  const frame = document.getElementById("frame");
+  overlay.classList.remove("ready", "gif-da");
+  Klang.schliessen();
+  frame.classList.add("leave");
+  overlay.classList.remove("show");
+  await warte(240);
+  overlay.hidden = true;
+  gifFuer = null;
+  document.getElementById("gifBild").removeAttribute("src");
+  frame.className = "frame";
+  frame.style.transform = "";
+  frame.querySelectorAll(".spark").forEach(f => f.remove());
+  document.documentElement.classList.remove("schnell");
+  document.querySelector(".app").classList.remove("hinten");
+  const b = doors[tag];
+  b.style.opacity = "";
+  stage.classList.add("back");
+  stage.style.transform = "";
+  wrap.classList.remove("zoomed");
+  Musik.ducken(false);
+  await warte(600);
+  stage.classList.remove("back");
+  b.classList.remove("target");
+  merken(tag);
+  aktualisieren();
+  b.focus({ preventScroll: true });
+  aktiv = null;
+  beschaeftigt = false;
+  scharfSetzen();
+}
+
+document.getElementById("close").addEventListener("click", schliessen);
+document.getElementById("scrim").addEventListener("click", () => {
+  if (document.getElementById("overlay").classList.contains("ready")) schliessen();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
+
+/* ---------- Karte ---------- */
+const TITEL = [
+  "Eine kleine Überraschung",
+  "Liebevoll verpackt",
+  "Heute darfst du auspacken",
+  "Ein Päckchen voller Vorfreude",
+  "Für dich, ganz heimlich",
+  "Ein Hauch Weihnachtszauber"
+];
+const SAETZE = [
+  "Heute wartet etwas Liebevolles auf dich.",
+  "Zwischen Tannengrün und Lichterglanz hat sich heute etwas für dich versteckt.",
+  "Ein kleines Stück Weihnachten, nur für dich eingepackt.",
+  "Mach es dir gemütlich, bevor du die Schleife löst.",
+  "Etwas Kleines, mit ganz viel Liebe ausgesucht.",
+  "Heute darf geraschelt werden."
+];
+const ZETTEL_TITEL = "";
+
+function zaehle(tag, typ) {
+  let n = 0;
+  for (let t = 1; t <= tag; t++) if (INHALT[t] && INHALT[t].typ === typ) n++;
+  return n;
+}
+
+function slot(klasse, text) {
+  const p = document.createElement("p");
+  p.className = "slot " + klasse;
+  const sp = document.createElement("span");
+  sp.textContent = text;
+  p.appendChild(sp);
+  return p;
+}
+
+function inhaltBauen(tag) {
+  const c = document.getElementById("content");
+  const item = INHALT[tag] || { typ: "zettel", text: "" };
+  c.innerHTML = "";
+  c.className = "card " + (item.typ === "geschenk" ? "geschenk" : "zettel");
+  c.appendChild(slot("date", tag + ". Dezember"));
+  if (item.typ === "geschenk") {
+    const n = zaehle(tag, "geschenk");
+    c.appendChild(slot("tagnum", String(tag)));
+    c.appendChild(slot("title", item.titel || TITEL[(n - 1) % TITEL.length]));
+    c.appendChild(slot("body", item.text || SAETZE[(n - 1) % SAETZE.length]));
+    c.appendChild(slot("foot", "Päckchen Nr. " + tag + " aus der Tüte"));
+  } else {
+    c.appendChild(slot("msg", item.text));
+    if (item.titel || ZETTEL_TITEL) c.appendChild(slot("title", item.titel || ZETTEL_TITEL));
+    c.appendChild(slot("foot", "♥"));
+  }
+}
+
+/* Texte passen immer auf ihren Platz der Kartenvorlage: zu lange Texte werden verkleinert */
+function einpassen() {
+  const c = document.getElementById("content");
+  c.style.setProperty("--cw", (c.clientWidth / 100) + "px");
+  c.querySelectorAll(".slot").forEach(sl => {
+    const sp = sl.firstChild;
+    sp.style.fontSize = "";
+    let f = 1, basis = parseFloat(getComputedStyle(sp).fontSize);
+    for (let i = 0; i < 14 && (sp.scrollHeight > sl.clientHeight + 1 || sp.scrollWidth > sl.clientWidth + 1); i++) {
+      f *= .93;
+      sp.style.fontSize = (basis * f) + "px";
+    }
+  });
+}
+
+/* Funken werden beim Antippen angelegt und starten erst, wenn die Karte erscheint */
+function funkenBauen(frame) {
+  frame.querySelectorAll(".spark").forEach(f => f.remove());
+  if (reduziert) return;
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = i % 3 ? "✦" : "✧";
+    const a = (Math.PI * 2 * i) / 16 + Math.random() * .4;
+    const r = 100 + Math.random() * 80;
+    s.style.setProperty("--dx", Math.cos(a) * r + "px");
+    s.style.setProperty("--dy", Math.sin(a) * r + "px");
+    s.style.fontSize = (10 + Math.random() * 10) + "px";
+    s.style.animationDelay = (Math.random() * .15) + "s";
+    frame.appendChild(s);
+  }
+}
+
+/* ---------- Schnee ---------- */
+(function schnee() {
+  const cv = document.getElementById("snow");
+  const ctx = cv.getContext("2d");
+  if (reduziert) { cv.remove(); return; }
+  let w, h, dpr, flocken = [];
+  function neu(oben) {
+    return { x: Math.random() * w, y: oben ? -10 : Math.random() * h, r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .75, p: Math.random() * 6.28, a: .35 + Math.random() * .5 };
+  }
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = innerWidth; h = innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const anzahl = Math.round(Math.min(90, w * h / 9000));
+    while (flocken.length < anzahl) flocken.push(neu(false));
+    flocken.length = anzahl;
+  }
+  addEventListener("resize", resize);
+  resize();
+  let zuletzt = 0;
+  function frame(jetzt) {
+    /* Schritt nach vergangener Zeit, nicht pro Bild: sonst fällt der Schnee auf 120-Hz-Displays doppelt so schnell */
+    const dt = zuletzt ? Math.min(3, (jetzt - zuletzt) / 16.67) : 1;
+    zuletzt = jetzt;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flocken) {
+      f.y += f.v * dt; f.p += .012 * dt; f.x += Math.sin(f.p) * .35 * dt;
+      if (f.y > h + 6) Object.assign(f, neu(true));
+      ctx.globalAlpha = f.a;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- Weihnachtsstimmung: Kaminknistern, warme Klangflächen, ab und zu ein fernes Glöckchen ----------
+   Keine Melodie, alles live im Browser erzeugt. Beim Öffnen eines Türchens wird es leiser. */
+const AKKORDE = [
+  [48, 55, 64, 71],  // C-Dur mit großer Septime
+  [45, 52, 60, 67],  // a-Moll 7
+  [41, 48, 57, 64],  // F-Dur mit großer Septime
+  [43, 50, 59, 62]   // G-Dur
+];
+const FUNKELN = [84, 86, 88, 91, 93, 96];
+
+let hallVorrat = null;
+function hallBerechnen(len) {
+  const k = [new Float32Array(len), new Float32Array(len)];
+  for (let ch = 0; ch < 2; ch++) for (let i = 0; i < len; i++) k[ch][i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  return k;
+}
+/* Im Leerlauf in kleinen Stücken berechnen, damit die Seite währenddessen nie hängt */
+const imLeerlauf = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 600 }) : f => setTimeout(f, 30);
+function hallVorbereiten(fertig) {
+  if (hallVorrat) { if (fertig) fertig(); return; }
+  const len = Math.floor(48000 * 2), k = [new Float32Array(len), new Float32Array(len)];
+  let ch = 0, i = 0;
+  (function stueck() {
+    const bis = Math.min(len, i + 12000);
+    for (; i < bis; i++) k[ch][i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    if (i >= len) { ch++; i = 0; }
+    if (ch < 2) imLeerlauf(stueck);
+    else { hallVorrat = k; if (fertig) fertig(); }
+  })();
+}
+
+const Musik = {
+  ctx: null, an: false, out: null, duck: null, fx: null, rauschen: null, braun: null,
+  feuer: null, timerAkkord: null, timerKnistern: null, timerFunkeln: null, akkord: 0,
+  init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    this.ctx = new AC();
+    const ctx = this.ctx;
+    const master = ctx.createGain(); master.gain.value = .5;
+    const trocken = ctx.createGain(); trocken.gain.value = .85;
+    const nass = ctx.createGain(); nass.gain.value = .45;
+    const hall = ctx.createConvolver();
+    /* Der Nachhall wird schon beim Vorladen berechnet (hallVorbereiten), damit das erste Antippen sofort reagiert. */
+    const len = Math.floor(ctx.sampleRate * 2), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    const fertig = hallVorrat || hallBerechnen(len);
+    for (let ch = 0; ch < 2; ch++) buf.getChannelData(ch).set(fertig[ch].subarray(0, Math.min(len, fertig[ch].length)));
+    hall.buffer = buf;
+    /* Stimmung: out (an/aus) -> duck (leiser beim Öffnen) -> Mischung */
+    this.out = ctx.createGain(); this.out.gain.value = 0;
+    this.duck = ctx.createGain(); this.duck.gain.value = 1;
+    this.out.connect(this.duck);
+    this.duck.connect(trocken); this.duck.connect(hall); hall.connect(nass);
+    trocken.connect(master); nass.connect(master); master.connect(ctx.destination);
+    /* Geräusche */
+    this.fx = ctx.createGain(); this.fx.gain.value = .9;
+    const fxHall = ctx.createGain(); fxHall.gain.value = .25;
+    this.fx.connect(master); this.fx.connect(fxHall); fxHall.connect(hall);
+    return true;
+  },
+  /* Rauschen fürs Kaminfeuer: erst erzeugen, wenn die Stimmung eingeschaltet wird */
+  rauschenBauen() {
+    const ctx = this.ctx;
+    const nlen = ctx.sampleRate * 2, nb = ctx.createBuffer(1, nlen, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nlen; i++) nd[i] = Math.random() * 2 - 1;
+    this.rauschen = nb;
+    const blen = ctx.sampleRate * 4, bb = ctx.createBuffer(1, blen, ctx.sampleRate), bd = bb.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < blen; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; bd[i] = last * 3.5; }
+    this.braun = bb;
+  },
+  bereit() {
+    if (!this.ctx && !this.init()) return null;
+    if (this.ctx.state !== "running") this.ctx.resume();
+    return this.ctx;
+  },
+  /* leises Grundrauschen des Feuers */
+  feuerStarten() {
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource(); src.buffer = this.braun; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+    const g = ctx.createGain(); g.gain.value = .5;
+    src.connect(lp); lp.connect(g); g.connect(this.out);
+    src.start();
+    this.feuer = src;
+  },
+  /* einzelnes Knacken im Kamin */
+  knacken(t, laut) {
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource(); src.buffer = this.rauschen;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400 + Math.random() * 3200; f.Q.value = 1.5 + Math.random() * 4;
+    const g = ctx.createGain(); const d = .008 + Math.random() * .035;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + .002); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.connect(f); f.connect(g); g.connect(this.out);
+    src.start(t, Math.random() * 1.8); src.stop(t + d + .02);
+  },
+  knistern() {
+    if (!this.an) return;
+    const t = this.ctx.currentTime + .02;
+    const n = Math.random() < .25 ? 2 + Math.floor(Math.random() * 3) : 1;
+    for (let i = 0; i < n; i++) this.knacken(t + i * (.015 + Math.random() * .05), .04 + Math.random() * .12);
+    this.timerKnistern = setTimeout(() => this.knistern(), 70 + Math.random() * 520);
+  },
+  /* warme, langsame Klangfläche */
+  flaeche() {
+    if (!this.an) return;
+    const ctx = this.ctx, t = ctx.currentTime + .05, dauer = 13;
+    const noten = AKKORDE[this.akkord % AKKORDE.length];
+    this.akkord++;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650; lp.Q.value = .4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(.05, t + 4);
+    g.gain.setValueAtTime(.05, t + dauer - 5);
+    g.gain.linearRampToValueAtTime(0.0001, t + dauer);
+    lp.connect(g); g.connect(this.out);
+    noten.forEach(n => {
+      [-5, 5].forEach(cent => {
+        const o = ctx.createOscillator(); o.type = "triangle";
+        o.frequency.value = 440 * Math.pow(2, (n - 69) / 12); o.detune.value = cent;
+        const og = ctx.createGain(); og.gain.value = .35;
+        o.connect(og); og.connect(lp); o.start(t); o.stop(t + dauer + .1);
+      });
+    });
+  },
+  /* ab und zu ein fernes Glöckchen, zufällig, keine Melodie */
+  funkeln() {
+    if (!this.an) return;
+    const ctx = this.ctx, t = ctx.currentTime + .05;
+    const n = FUNKELN[Math.floor(Math.random() * FUNKELN.length)], f = 440 * Math.pow(2, (n - 69) / 12);
+    [[1, 1, 2.2], [2.76, .25, 1]].forEach(([mul, amp, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.018 * amp, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .05);
+    });
+    this.timerFunkeln = setTimeout(() => this.funkeln(), 7000 + Math.random() * 9000);
+  },
+  umschalten() {
+    if (!this.bereit()) return false;
+    this.an = !this.an;
+    const jetzt = this.ctx.currentTime;
+    this.out.gain.cancelScheduledValues(jetzt);
+    this.out.gain.setValueAtTime(this.out.gain.value, jetzt);
+    if (this.an) {
+      if (!this.braun) this.rauschenBauen();
+      if (!this.feuer) this.feuerStarten();
+      this.out.gain.linearRampToValueAtTime(.6, jetzt + 2);
+      this.flaeche();
+      this.timerAkkord = setInterval(() => this.flaeche(), 9000);
+      this.knistern();
+      this.timerFunkeln = setTimeout(() => this.funkeln(), 3000);
+    } else {
+      this.out.gain.linearRampToValueAtTime(0, jetzt + .8);
+      clearInterval(this.timerAkkord); clearTimeout(this.timerKnistern); clearTimeout(this.timerFunkeln);
+      const feuer = this.feuer; this.feuer = null;
+      if (feuer) setTimeout(() => { try { feuer.stop(); } catch (e) {} }, 1000);
+    }
+    return this.an;
+  },
+  /* beim Öffnen eines Türchens leiser, danach wieder normal */
+  ducken(leise) {
+    if (!this.ctx) return;
+    const jetzt = this.ctx.currentTime;
+    this.duck.gain.cancelScheduledValues(jetzt);
+    this.duck.gain.setValueAtTime(this.duck.gain.value, jetzt);
+    this.duck.gain.linearRampToValueAtTime(leise ? .15 : 1, jetzt + (leise ? .6 : 1.8));
+  }
+};
+const musikBtn = document.getElementById("music");
+musikBtn.addEventListener("click", () => {
+  const an = Musik.umschalten();
+  musikBtn.setAttribute("aria-pressed", an ? "true" : "false");
+  musikBtn.setAttribute("aria-label", an ? "Weihnachtsstimmung ausschalten" : "Weihnachtsstimmung einschalten");
+});
+document.addEventListener("visibilitychange", () => {
+  if (!Musik.ctx) return;
+  if (document.hidden) Musik.ctx.suspend(); else Musik.ctx.resume();
+});
+
+/* ---------- Geräusche: leise Glöckchen und Schellen (live erzeugt, keine Dateien) ---------- */
+const Klang = {
+  bus: null,
+  ausgang() {
+    const ctx = Musik.bereit(); if (!ctx) return null;
+    if (!this.bus) {
+      /* weich: Höhen leicht gedämpft, insgesamt leise */
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500; lp.Q.value = .5;
+      this.bus = ctx.createGain(); this.bus.gain.value = .55;
+      this.bus.connect(lp); lp.connect(Musik.fx);
+    }
+    return ctx;
+  },
+  /* Glockenspiel-/Celesta-Ton mit langem, weichem Ausklingen */
+  glocke(t, midi, laut, lang = 1.6) {
+    const ctx = Musik.ctx, f = 440 * Math.pow(2, (midi - 69) / 12);
+    [[1, 1, lang], [2.76, .28, lang * .45], [5.4, .1, lang * .25]].forEach(([mul, amp, d]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f * mul;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(laut * amp, t + .012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + .05);
+    });
+  },
+  /* einzelne kleine Schelle wie am Pferdeschlitten */
+  schelle(t, laut) {
+    const ctx = Musik.ctx, f = 2600 + Math.random() * 1400;
+    [[1, 1], [1.52, .5], [2.31, .35], [3.4, .2]].forEach(([mul, amp]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f * mul * (1 + (Math.random() - .5) * .01);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(laut * amp, t + .004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + .16 + Math.random() * .08);
+      o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + .3);
+    });
+  },
+  schellen(t, anzahl, dauer, laut) {
+    for (let i = 0; i < anzahl; i++) this.schelle(t + Math.random() * dauer, laut * (.6 + Math.random() * .4));
+  },
+  /* Antippen: ein heller, leiser Glöckchenton */
+  tipp() {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .01;
+    this.glocke(t, 91, .07, 1.2);
+  },
+  /* Verschlossen: zwei sanfte, absteigende Töne ("noch nicht") */
+  zu() {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .01;
+    this.glocke(t, 84, .055, 1);
+    this.glocke(t + .16, 79, .05, 1.2);
+  },
+  /* Heranzoomen: ganz leise Schlittenschellen */
+  zug(ab = 0) {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .05 + ab;
+    this.schellen(t, 7, .8, .008);
+  },
+  /* gedämpftes Rauschen, z. B. wie eine Papptür, die durch die Luft schwingt */
+  hauch(t, dauer, von, bis, laut) {
+    const ctx = Musik.ctx;
+    if (!this.rausch) {
+      const n = ctx.sampleRate, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      this.rausch = b;
+    }
+    const src = ctx.createBufferSource(); src.buffer = this.rausch; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = .7;
+    f.frequency.setValueAtTime(von, t); f.frequency.exponentialRampToValueAtTime(bis, t + dauer);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(laut, t + dauer * .45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    src.connect(f); f.connect(lp); lp.connect(g); g.connect(this.bus);
+    src.start(t); src.stop(t + dauer + .05);
+  },
+  /* Türchen geht auf: nur ein leises, weiches Rauschen, keine Melodie */
+  aufmachen(ab = 0) {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .02 + ab;
+    this.hauch(t, 1.1, 380, 900, .03);
+  },
+  /* Inhalt erscheint: ein einzelner, warmer und sehr leiser Klang */
+  zauber(ab = 0) {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .05 + ab;
+    [72, 79].forEach((n, i) => this.glocke(t + i * .03, n, .009, 2.6));
+  },
+  /* Schließen: zwei leise Töne abwärts */
+  schliessen() {
+    const ctx = this.ausgang(); if (!ctx) return; const t = ctx.currentTime + .01;
+    this.glocke(t, 88, .022, 1);
+    this.glocke(t + .13, 84, .02, 1.3);
+  }
+};
+
+/* ---------- Vibration ----------
+   Android: Vibrations-Schnittstelle des Browsers.
+   iPhone (ab iOS 18): Safari kennt keine Vibration für Webseiten. Ein kleiner Trick mit einem
+   unsichtbaren Schalter löst dort ein leichtes Tippen aus, aber nur direkt beim Antippen. */
+const Haptik = {
+  label: null,
+  iosSchalter() {
+    if (!this.label) {
+      this.label = document.createElement("label");
+      this.label.setAttribute("aria-hidden", "true");
+      this.label.style.cssText = "position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none";
+      const i = document.createElement("input");
+      i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
+      this.label.appendChild(i);
+      document.body.appendChild(this.label);
+    }
+    try { this.label.click(); } catch (e) {}
+  },
+  muster(p) {
+    if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} return true; }
+    return false;
+  },
+  tipp() { if (!this.muster(10)) this.iosSchalter(); },
+  /* leises Rattern, während die Tür aufschwingt */
+  tuer(schnell) {
+    if (!this.muster(schnell ? [8, 60, 8] : [8, 70, 8, 70, 10, 90, 12, 120, 8])) this.iosSchalter();
+  }
+};
+
+/* 7-mal schnell auf „Lauras“ tippen: Testmodus nur für dieses Gerät an oder aus */
+(function geheimgeste() {
+  const ziel = document.querySelector(".head .name");
+  if (!ziel) return;
+  let zeiten = [];
+  ziel.addEventListener("click", () => {
+    const jetzt = Date.now();
+    zeiten = zeiten.filter(z => jetzt - z < 3000);
+    zeiten.push(jetzt);
+    if (zeiten.length < 7) return;
+    zeiten = [];
+    testGeraet = !testGeraet;
+    try { if (testGeraet) localStorage.setItem(TESTGERAET_KEY, "1"); else localStorage.removeItem(TESTGERAET_KEY); } catch (e) {}
+    vorschauSet = new Set();
+    aktualisieren();
+    Haptik.tipp();
+    toast(testGeraet ? "Testmodus an, nur auf diesem Gerät" : "Testmodus aus");
+  });
+})();
+
+/* ---------- Start ---------- */
+laden();
+aktualisieren();
+addEventListener("hashchange", () => { vorschauSet = new Set(); aktualisieren(); });
+let letzterTag = JSON.stringify(berlinHeute());
+function tagPruefen() {
+  const jetzt = JSON.stringify(berlinHeute());
+  if (jetzt !== letzterTag) { letzterTag = jetzt; if (!beschaeftigt && aktiv === null) aktualisieren(); }
+}
+setInterval(tagPruefen, 30000);
+/* Liegt der Kalender noch vom Vortag offen (z. B. als App auf dem Homescreen), zeigt er beim Zurückkehren sofort den neuen Tag. */
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tagPruefen(); });
+addEventListener("pageshow", tagPruefen);
+addEventListener("focus", tagPruefen);
+
+/* ---------- Vorladen ----------
+   Tür- und Kartenbild sowie die Schriften der Karte werden geholt, sobald die Seite steht.
+   So ist beim ersten Türchen alles schon da. Danach kommt die scharfe Fassung des Marktbildes fürs Heranzoomen. */
+const bildEl = document.getElementById("bild");
+let BILD_KLEIN = bildEl.currentSrc || bildEl.src;
+let bildScharf = null;
+const vorrat = [];
+function holen(src, behalten) {
+  const i = new Image();
+  i.src = src;
+  if (behalten) vorrat.push(i);          /* im Speicher halten, damit das Bild beim Öffnen ohne Verzögerung erscheint */
+  return i.decode
+    ? i.decode().then(() => true, () => false)
+    : new Promise(r => { i.onload = () => r(true); i.onerror = () => r(false); });
+}
+function scharfSetzen() {
+  if (!bildScharf || bildEl.dataset.scharf || beschaeftigt || aktiv !== null) return;
+  bildEl.dataset.scharf = "1";
+  bildEl.parentNode.querySelectorAll("source").forEach(q => q.remove());
+  bildEl.src = bildScharf;
+}
+function aufwaermen() {
+  BILD_KLEIN = bildEl.currentSrc || bildEl.src;
+  Promise.all(["tuer-gross.webp", "karte-geschenk.webp", "karte-zettel.webp"].map(u => holen(u, true))).then(() => {
+    /* Tonausgabe schon vorbereiten (bleibt stumm, bis Laura das erste Mal tippt): so reagiert das erste Türchen sofort */
+    hallVorbereiten(() => imLeerlauf(() => { try { if (!Musik.ctx) Musik.init(); } catch (e) {} }));
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('italic 600 1em "Cormorant Garamond"').catch(() => {});
+      document.fonts.load('500 1em "Caveat"').catch(() => {});
+    }
+    if (navigator.connection && navigator.connection.saveData) return;   /* Datensparmodus: bei der kleinen Fassung bleiben */
+    const gross = BILD_SCHARF_BASIS + (/\.avif(\?|$)/.test(BILD_KLEIN) ? ".avif" : ".webp");
+    return holen(gross).then(ok => { if (ok) { bildScharf = gross; scharfSetzen(); } });
+  });
+}
+if (document.readyState === "complete") setTimeout(aufwaermen, 200);
+else addEventListener("load", () => setTimeout(aufwaermen, 200));
+</script>
+</body>
+</html>
